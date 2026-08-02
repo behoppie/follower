@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Follower Goal</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#goal {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: white;
+    white-space: nowrap;
+
+    text-shadow:
+        3px 3px 0px black,
+        -3px -3px 0px black,
+        3px -3px 0px black,
+        -3px 3px 0px black,
+        0px 0px 15px rgba(0,0,0,.5);
+}
+</style>
+</head>
+
+<body>
+
+<div id="goal">Loading...</div>
+
+<script>
+
+const USERNAME = "behoppie";
+
+function getGoal(followers){
+
+    if(followers < 500)
+        return 500;
+
+    return Math.ceil((followers + 1) / 100) * 100;
+
+}
+
+async function updateFollowers(){
+
+    const element = document.getElementById("goal");
+
+    try{
+
+        const response = await fetch(
+            "https://decapi.me/twitch/followcount/" +
+            USERNAME +
+            "?nocache=" +
+            Date.now(),
+            {cache:"no-store"}
+        );
+
+        const text = await response.text();
+
+        const followers = parseInt(text);
+
+        if(!isNaN(followers)){
+
+            const goal = getGoal(followers);
+
+            element.textContent =
+                `FOLLOWERS: ${followers} / ${goal}`;
+
+        }else{
+
+            element.textContent =
+                "FOLLOWERS: 0 / 500";
+
+        }
+
+    }catch{
+
+        element.textContent =
+            "FOLLOWERS: 0 / 500";
+
+    }
+
+}
+
+updateFollowers();
+
+setInterval(updateFollowers,15000);
+
+</script>
+
+</body>
+</html>
